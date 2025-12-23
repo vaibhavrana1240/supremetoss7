@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Toss Simulator By vaibhav rana</title>
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Cricket Blue */
+            --gold: #d4af37;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        h1 { color: var(--primary); margin-bottom: 1.5rem; }
+        
+        /* Coin Styling */
+        .coin-container {
+            perspective: 1000px;
+            margin: 2rem auto;
+            width: 120px;
+            height: 120px;
+        }
+        #coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            backface-visibility: hidden;
+            border: 4px solid #b8860b;
+            box-sizing: border-box;
+        }
+        .heads { background: var(--gold); color: #4b3d00; }
+        .tails { background: #c0c0c0; color: #333; transform: rotateY(180deg); border-color: #888; }
+
+        /* Controls */
+        .controls, .decision-area { margin-top: 1rem; }
+        button {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .hidden { display: none; }
+        #result-text { font-weight: bold; margin: 15px 0; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏏 by vaibhav Toss Time</h1>
+    
+    <div class="coin-container">
+        <div id="coin">
+            <div class="side heads">HEADS</div>
+            <div class="side tails">TAILS</div>
+        </div>
+    </div>
+
+    <div id="setup-area">
+        <p>Who is calling?</p>
+        <input type="text" id="teamA" placeholder="Team 1 Name" value="Team A">
+        <p>vs</p>
+        <input type="text" id="teamB" placeholder="Team 2 Name" value="Team B">
+        <br><br>
+        <button onclick="startToss()">Flip Coin</button>
+    </div>
+
+    <div id="result-area" class="hidden">
+        <p id="result-text"></p>
+        <div id="decision-buttons" class="hidden">
+            <p>What will you do?</p>
+            <button onclick="finalize('Batting')">Bat</button>
+            <button onclick="finalize('Bowling')">Bowl</button>
+        </div>
+    </div>
+
+    <button id="reset-btn" class="hidden" onclick="location.reload()" style="margin-top:20px; background:#666;">New Toss</button>
+</div>
+
+<script>
+    function startToss() {
+        const coin = document.getElementById('coin');
+        const teamA = document.getElementById('teamA').value || "Team A";
+        const teamB = document.getElementById('teamB').value || "Team B";
+        const setup = document.getElementById('setup-area');
+        const resultArea = document.getElementById('result-area');
+        const resultText = document.getElementById('result-text');
+
+        setup.classList.add('hidden');
+        resultArea.classList.remove('hidden');
+        
+        // Randomly pick 0 (Heads) or 1 (Tails)
+        const isHeads = Math.random() < 0.5;
+        const winner = isHeads ? teamA : teamB;
+        
+        // Animation: Spin multiple times then land
+        const extraSpins = 1800; // 5 full rotations
+        const finalRotation = isHeads ? extraSpins : extraSpins + 180;
+        coin.style.transform = `rotateY(${finalRotation}deg)`;
+
+        // Wait for animation to finish (2 seconds)
+        setTimeout(() => {
+            resultText.innerText = `🎉 ${winner} won the toss!`;
+            document.getElementById('decision-buttons').classList.remove('hidden');
+        }, 2100);
+    }
+
+    function finalize(choice) {
+        const winner = document.getElementById('result-text').innerText.split(' ')[1];
+        document.getElementById('result-text').innerText = `🏏 ${winner} won and chose ${choice} first!`;
+        document.getElementById('decision-buttons').classList.add('hidden');
+        document.getElementById('reset-btn').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
